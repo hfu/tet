@@ -7,8 +7,15 @@
 // reduced to the minimum: globe + EqualTiles basemap + EqualTiles terrain.
 
 import { createGlobe } from "@ortho-earth/globe";
+import { hpxOsmTrialStyle } from "@ortho-earth/core/healpix-vt-flow";
 
-const TILES_URL = "https://tiles.equaltiles.org/osm-world-base-mlt/";
+// The MVT edition of the base bundle (the MLT edition is
+// osm-world-base-mlt). With @ortho-earth/core 2.5.1 the EqualTiles
+// reader always decodes tiles as MVT — the bundle format recorded in
+// index.json is only honoured by later engine code — so the MLT
+// bundle's tiles fail to decode at every order. The MVT edition holds
+// the same layers (earth, landuse, water, roads, places).
+const TILES_URL = "https://tiles.equaltiles.org/osm-world-base/";
 const DEM_URL = "https://tiles.equaltiles.org/dem-world/";
 
 // Vector bundle: OpenStreetMap data (ODbL). Wording follows the demo app.
@@ -56,10 +63,17 @@ const map = await createGlobe({
 			},
 		],
 	},
-	// No style of our own: the engine's built-in EqualTiles style is used.
+	// The style is passed explicitly, as the demo app does: the engine
+	// hands equalTiles.style to its tile worker as-is, and the worker's
+	// tile builder reads style.schema — with no style it throws
+	// "Cannot read properties of undefined (reading 'schema')" and every
+	// EqualTiles tile fails. The value is the engine's own trial style
+	// (the same one the engine would fall back to on the main thread),
+	// with the water colour set to this page's backdrop.
 	equalTiles: {
 		url: TILES_URL,
 		elevation: true,
+		style: hpxOsmTrialStyle({ water: "#b2cad9", only: true }),
 		attribution: TILES_ATTRIBUTION,
 	},
 	terrain: {

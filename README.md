@@ -8,7 +8,7 @@ The page renders the public EqualTiles bundles with the
 engine (version 2.5.1, pinned). Tiles are read over HTTP Range requests;
 no tile server and no API key are involved.
 
-- Basemap: `https://tiles.equaltiles.org/osm-world-base-mlt/` (MLT, with place names)
+- Basemap: `https://tiles.equaltiles.org/osm-world-base/` (MVT edition, with place names; the MLT edition `osm-world-base-mlt` cannot be decoded by @ortho-earth/core 2.5.1, whose EqualTiles reader always decodes as MVT)
 - Terrain: `https://tiles.equaltiles.org/dem-world/`
 
 The wiring follows Yoshida's own demo app (`apps/unmap-equaltiles` in the
