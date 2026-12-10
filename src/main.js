@@ -9,6 +9,15 @@
 import { createGlobe } from "@ortho-earth/globe";
 import { hpxOsmTrialStyle } from "@ortho-earth/core/healpix-vt-flow";
 
+// Boot progress (the card and its driver are inline in index.html, so
+// the first stage is already on screen while this bundle is fetched
+// and parsed). This module starting to run is the real end of the
+// "script" stage — the same point the engine records as `script` in
+// its [boot] timeline. Later stages are checked at the milestones
+// below; the last one is the engine's "load" event, which is frame1.
+const boot = window.__tetBoot;
+boot?.step("script");
+
 // The MVT edition of the base bundle (the MLT edition is
 // osm-world-base-mlt). With @ortho-earth/core 2.5.1 the EqualTiles
 // reader always decodes tiles as MVT — the bundle format recorded in
@@ -47,8 +56,11 @@ const demAttr = await Promise.race([
 	demAttribution(DEM_URL),
 	new Promise((ok) => setTimeout(ok, 2500, null)),
 ]);
+boot?.step("catalog");
 
-const map = await createGlobe({
+let map;
+try {
+	map = await createGlobe({
 	target: "#map",
 	view: location.hash || "#8/35.68/139.69", // Tokyo
 	style: {
@@ -87,7 +99,19 @@ const map = await createGlobe({
 	chips: false,
 	mesh: false,
 	urlHash: true,
-});
+	});
+} catch (e) {
+	// Startup failed: step aside and let the engine's own fatal
+	// notice (or the console) carry the news.
+	boot?.fail();
+	throw e;
+}
+// createGlobe resolving means the render worker exists and init has
+// been sent. Everything after this — worker-side script import,
+// renderer setup, first tile fetches — has no host-visible signal
+// until frame1, so it stays a single stage.
+boot?.step("engine");
+map.on("load", () => boot?.done());
 
 export default map;
 
