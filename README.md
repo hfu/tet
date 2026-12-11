@@ -43,7 +43,10 @@ The site is hosted with GitHub Pages from the `docs/` folder of the
   [Open Database License (ODbL)](https://www.openstreetmap.org/copyright).
 - Elevation tiles: the attribution text of the bundle's own `index.json`
   applies (shown on the page; sources include Smart Maps GEL (CC0),
-  GEBCO, and Copernicus WorldDEM-30).
+  GEBCO, Copernicus WorldDEM-30, and GSI elevation tiles DEM10B).
+  The page carries a constant copy of that text so engine startup does
+  not wait on the catalog; the catalog is read in parallel and, if its
+  wording has moved on, the page shows the catalog's text in a note.
 
 ## License
 
